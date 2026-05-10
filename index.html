@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAR Demo</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { overflow: hidden; }
+      #overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        pointer-events: none;
+        z-index: 10;
+      }
+      #guide {
+        margin-top: 20px;
+        background: rgba(0,0,0,0.55);
+        color: #fff;
+        font-family: sans-serif;
+        font-size: 14px;
+        padding: 8px 18px;
+        border-radius: 20px;
+      }
+    </style>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js"></script>
+  </head>
+  <body>
+    <div id="overlay">
+      <div id="guide">マーカー画像にカメラを向けてください</div>
+    </div>
+
+    <a-scene
+      embedded
+      arjs="sourceType: webcam; debugUIEnabled: false;"
+      vr-mode-ui="enabled: false"
+    >
+      <!-- a-assets は a-scene の先頭に置く。timeout で画像失敗時もブロックしない -->
+      <a-assets timeout="2000">
+        <img id="display-img" src="assets/display.png" />
+      </a-assets>
+
+      <a-marker preset="hiro" id="marker">
+
+        <a-text
+          value="Hello AR World!"
+          align="center"
+          color="#ffffff"
+          width="4"
+          position="0 0.5 0"
+          rotation="-90 0 0"
+        ></a-text>
+
+        <a-plane
+          width="2" height="2"
+          position="0 0.01 0"
+          rotation="-90 0 0"
+          material="src: #display-img; shader: flat; transparent: true; side: double;"
+        ></a-plane>
+
+        <a-box
+          color="#4CC3D9"
+          width="0.3" height="0.3" depth="0.3"
+          position="1.2 0.15 0"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 2000; easing: linear"
+        ></a-box>
+
+      </a-marker>
+
+      <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+      const marker = document.getElementById('marker');
+      const guide  = document.getElementById('guide');
+
+      marker.addEventListener('markerFound', () => {
+        guide.textContent = '✓ マーカーを検出中';
+        guide.style.background = 'rgba(0,160,80,0.7)';
+      });
+      marker.addEventListener('markerLost', () => {
+        guide.textContent = 'マーカー画像にカメラを向けてください';
+        guide.style.background = 'rgba(0,0,0,0.55)';
+      });
+    </script>
+  </body>
+</html>
